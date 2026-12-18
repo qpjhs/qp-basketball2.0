@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QP BASKETBALL PRO 2.0</title>
+
+<style>
+:root {
+  --bg:#f3f5f9;
+  --panel:#ffffff;
+  --navy:#14243c;
+  --blue:#2463eb;
+  --text:#243247;
+  --muted:#778397;
+  --border:#e6eaf0;
+  --green:#15976a;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,"Microsoft JhengHei",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+header {
+  background:var(--navy);
+  color:white;
+  padding:22px 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.brand {
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.brand span {
+  color:#73a5ff;
+}
+
+.header-right {
+  font-size:13px;
+  color:#cbd5e1;
+}
+
+.container {
+  max-width:1250px;
+  margin:auto;
+  padding:26px 20px;
+}
+
+.welcome {
+  margin-bottom:22px;
+}
+
+.welcome h1 {
+  font-size:25px;
+  margin:0 0 8px;
+}
+
+.welcome p {
+  color:var(--muted);
+  margin:0;
+  font-size:14px;
+}
+
+.status {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  background:white;
+  border:1px solid var(--border);
+  padding:9px 13px;
+  border-radius:8px;
+  font-size:13px;
+  margin-top:17px;
+}
+
+.dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#aaa;
+}
+
+.dot.online { background:var(--green); }
+.dot.offline { background:#dc4545; }
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  margin-bottom:24px;
+}
+
+.stat-card {
+  background:var(--panel);
+  padding:21px;
+  border:1px solid var(--border);
+  border-radius:12px;
+}
+
+.stat-label {
+  font-size:13px;
+  color:var(--muted);
+}
+
+.stat-number {
+  font-size:32px;
+  font-weight:800;
+  margin-top:10px;
+  color:var(--navy);
+}
+
+.tabs {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-bottom:17px;
+}
+
+.tab {
+  border:1px solid var(--border);
+  background:white;
+  color:var(--text);
+  padding:11px 19px;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:600;
+}
+
+.tab.active {
+  background:var(--blue);
+  color:white;
+  border-color:var(--blue);
+}
+
+.panel {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.panel-head {
+  padding:19px 21px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  border-bottom:1px solid var(--border);
+}
+
+.panel-head h2 {
+  font-size:17px;
+  margin:0;
+}
+
+.tools {
+  display:flex;
+  gap:8px;
+}
+
+input {
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:10px 12px;
+  font-size:13px;
+  width:210px;
+}
+
+button.refresh {
+  background:var(--navy);
+  color:white;
+  border:0;
+  border-radius:7px;
+  padding:10px 14px;
+  cursor:pointer;
+}
+
+.table-wrap {
+  overflow-x:auto;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:600px;
+}
+
+th,td {
+  padding:14px 17px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+
+th {
+  background:#f8fafc;
+  color:var(--muted);
+  font-weight:700;
+  white-space:nowrap;
+}
+
+td {
+  color:var(--text);
+}
+
+.empty {
+  text-align:center;
+  padding:45px 15px;
+  color:var(--muted);
+}
+
+.message {
+  padding:14px 20px;
+  font-size:13px;
+  color:var(--muted);
+}
+
+footer {
+  text-align:center;
+  color:#9aa4b2;
+  font-size:12px;
+  padding:28px 10px;
+}
+
+@media(max-width:650px) {
+  header { padding:18px; }
+  .container { padding:20px 13px; }
+  .stats { gap:9px; }
+  .stat-card { padding:14px 11px; }
+  .stat-number { font-size:25px; }
+  .stat-label { font-size:12px; }
+  .welcome h1 { font-size:22px; }
+  .panel-head { align-items:flex-start; }
+  input { width:145px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">QP <span>BASKETBALL</span> PRO 2.0</div>
+  <div class="header-right">BASKETBALL MANAGEMENT SYSTEM</div>
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+    <h1>賽事管理中心</h1>
+    <p>青埔國中籃球賽事管理平台</p>
+
+    <div class="status">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">正在連接資料庫...</span>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat-card">
+      <div class="stat-label">賽事總數</div>
+      <div class="stat-number" id="eventCount">--</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">球隊總數</div>
+      <div class="stat-number" id="teamCount">--</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">球員總數</div>
+      <div class="stat-number" id="playerCount">--</div>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-type="events">賽事管理</button>
+    <button class="tab" data-type="teams">球隊管理</button>
+    <button class="tab" data-type="players">球員管理</button>
+  </nav>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2 id="panelTitle">賽事清單</h2>
+
+      <div class="tools">
+        <input id="searchInput" type="search" placeholder="搜尋資料...">
+        <button class="refresh" id="refreshButton">重新整理</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody">
+          <tr><td class="empty">正在載入資料...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="message" id="resultMessage">資料庫連線中</div>
+  </section>
+
+</main>
+
+<footer>
+  QP BASKETBALL PRO 2.0 · Basketball Management System
+</footer>
+
+<script>
+/* ===== 資料庫設定 ===== */
+
+const API_URL =
+"https://script.google.com/macros/s/AKfycby6eBaFwxUohROVKDiJl9PCKBCBEm80ZOTIIqXMXIck6Z4kOGMFmPubcJW569VD_wEKGg/exec&quot;;
+
+/* ===== 系統資料 ===== */
+
+const state = {
+  currentType: "events",
+  records: {
+    events: [],
+    teams: [],
+    players: []
+  }
+};
+
+const titles = {
+  events: "賽事清單",
+  teams: "球隊清單",
+  players: "球員清單"
+};
+
+const preferredColumns = {
+  events: ["賽事編號","賽事名稱","開始日期","結束日期","比賽地點","賽事狀態"],
+  teams: ["球隊編號","球隊名稱","球隊簡稱","組別","教練姓名"],
+  players: ["球員編號","球員姓名","背號","年級","身高","位置"]
+};
+
+/* ===== JSONP API ===== */
+
+function apiRequest(action, params = {}) {
+  return new Promise((resolve,reject) => {
+    const callbackName =
+      "qpCallback_" + Date.now() + "_" +
+      Math.random().toString(36).slice(2);
+
+    const query = new URLSearchParams({
+      action: action,
+      op: "list",
+      ...params,
+      callback: callbackName
+    });
+
+    const script = document.createElement("script");
+    script.src = API_URL + "?" + query.toString();
+
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error("連線逾時，請重新整理"));
+    },15000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      delete window[callbackName];
+      script.remove();
+    }
+
+    window[callbackName] = data => {
+      cleanup();
+
+      if (!data || data.success !== true) {
+        reject(new Error(data?.message || "資料讀取失敗"));
+        return;
+      }
+
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("無法連接 Apps Script API"));
+    };
+
+    document.body.appendChild(script);
+  });
+}
+
+/* ===== 資料讀取 ===== */
+
+async function loadModule(type) {
+  showLoading();
+
+  try {
+    const result = await apiRequest(type);
+
+    state.records[type] = result.records || [];
+
+    updateCounts();
+    renderTable();
+
+    setConnection(true);
+    document.getElementById("resultMessage").textContent =
+      "成功讀取 " + result.total + " 筆資料";
+
+  } catch(error) {
+    document.getElementById("tableBody").innerHTML =
+      '<tr><td class="empty">' +
+      escapeHTML(error.message) +
+      '</td></tr>';
+
+    document.getElementById("resultMessage").textContent =
+      "資料讀取失敗";
+
+    setConnection(false);
+  }
+}
+
+async function checkConnection() {
+  try {
+    const result = await apiRequest("health");
+
+    setConnection(true);
+
+    document.getElementById("statusText").textContent =
+      result.spreadsheetName + "｜資料庫連線正常";
+
+  } catch(error) {
+    setConnection(false);
+    document.getElementById("statusText").textContent =
+      "資料庫連線失敗";
+  }
+}
+
+/* ===== 顯示統計 ===== */
+
+function updateCounts() {
+  document.getElementById("eventCount").textContent =
+    state.records.events.length;
+
+  document.getElementById("teamCount").textContent =
+    state.records.teams.length;
+
+  document.getElementById("playerCount").textContent =
+    state.records.players.length;
+}
+
+/* ===== 表格呈現 ===== */
+
+function renderTable() {
+  const type = state.currentType;
+  const records = state.records[type];
+
+  const head = document.getElementById("tableHead");
+  const body = document.getElementById("tableBody");
+
+  const search = document.getElementById("searchInput")
+    .value.trim().toLowerCase();
+
+  document.getElementById("panelTitle").textContent =
+    titles[type];
+
+  if (!records.length) {
+    head.innerHTML = "";
+    body.innerHTML =
+      '<tr><td class="empty">目前沒有資料</td></tr>';
+    return;
+  }
+
+  const available = Object.keys(records[0]);
+
+  const columns = preferredColumns[type].filter(
+    key => available.includes(key)
+  );
+
+  const finalColumns = columns.length
+    ? columns
+    : available.slice(0,6);
+
+  head.innerHTML =
+    "<tr>" +
+    finalColumns.map(key =>
+      "<th>" + escapeHTML(key) + "</th>"
+    ).join("") +
+    "</tr>";
+
+  const filtered = records.filter(record =>
+    Object.values(record).some(value =>
+      String(value).toLowerCase().includes(search)
+    )
+  );
+
+  if (!filtered.length) {
+    body.innerHTML =
+      '<tr><td class="empty">找不到符合的資料</td></tr>';
+    return;
+  }
+
+  body.innerHTML = filtered.map(record =>
+    "<tr>" +
+    finalColumns.map(key =>
+      "<td>" + escapeHTML(record[key] ?? "") + "</td>"
+    ).join("") +
+    "</tr>"
+  ).join("");
+}
+
+/* ===== 狀態與畫面 ===== */
+
+function setConnection(online) {
+  const dot = document.getElementById("statusDot");
+  dot.className = online ? "dot online" : "dot offline";
+
+  if (!online) {
+    document.getElementById("statusText").textContent =
+      "資料庫連線異常";
+  }
+}
+
+function showLoading() {
+  document.getElementById("tableBody").innerHTML =
+    '<tr><td class="empty">正在載入資料...</td></tr>';
+}
+
+function escapeHTML(value) {
+  return String(value)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+}
+
+/* ===== 按鈕事件 ===== */
+
+document.querySelectorAll(".tab").forEach(button => {
+  button.addEventListener("click",() => {
+    document.querySelectorAll(".tab").forEach(item =>
+      item.classList.remove("active")
+    );
+
+    button.classList.add("active");
+
+    state.currentType = button.dataset.type;
+
+    document.getElementById("searchInput").value = "";
+
+    loadModule(state.currentType);
+  });
+});
+
+document.getElementById("refreshButton")
+  .addEventListener("click",() => {
+    checkConnection();
+    loadModule(state.currentType);
+  });
+
+document.getElementById("searchInput")
+  .addEventListener("input",renderTable);
+
+/* ===== 啟動 ===== */
+
+checkConnection();
+loadModule("events");
+
+</script>
+
+</body>
+</html>
